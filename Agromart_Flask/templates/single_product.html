@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set cat_colors = {1:'#4caf50',2:'#ff9800',3:'#795548',4:'#f44336',5:'#2196f3',6:'#8bc34a'} %}
+{% set cat_icons = {1:'🥦',2:'🍎',3:'🌾',4:'🌶️',5:'🥛',6:'🌿'} %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="/products">Products</a></li>
+            <li class="breadcrumb-item active">{{ product.name_en }}</li>
+        </ol>
+    </nav>
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="prod-img-box rounded-3" style="height:350px;background:{{ cat_colors.get(product.category_id,'#2e7d32') }}">
+                <div style="font-size:6rem">{{ cat_icons.get(product.category_id,'🌿') }}</div>
+                <div class="fw-bold fs-5">{{ product.name_en }}</div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <span class="badge bg-success mb-2">{% if session.lang == 'kn' %}{{ product.category.name_kn }}{% else %}{{ product.category.name_en }}{% endif %}</span>
+            <h2 class="fw-bold">{% if session.lang == 'kn' %}{{ product.name_kn }}{% else %}{{ product.name_en }}{% endif %}</h2>
+            <p class="text-muted">🧑‍🌾 {{ product.farmer.name }} • 📞 {{ product.farmer.phone }}</p>
+            <p>{% if session.lang == 'kn' %}{{ product.description_kn }}{% else %}{{ product.description_en }}{% endif %}</p>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <h3 class="fw-bold" style="color:var(--green)">₹{{ product.price }}/{{ product.unit }}</h3>
+                <span class="badge-demand-{{ product.demand_level }}">Demand: {{ product.demand_level }}</span>
+            </div>
+            <p class="text-muted">Available: {{ product.quantity }} {{ product.unit }}</p>
+            {% if current_user.is_authenticated and current_user.role == 'customer' %}
+            <a href="/cart/add/{{ product.id }}" class="btn btn-primary btn-lg px-5">
+                🛒 {% if session.lang == 'kn' %}ಬುಟ್ಟಿಗೆ ಸೇರಿಸಿ{% else %}Add to Cart{% endif %}
+            </a>
+            {% elif not current_user.is_authenticated %}
+            <a href="/login" class="btn btn-primary btn-lg px-5">Login to Buy</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ML Recommendations -->
+    {% if recommendations %}
+    <div class="mt-5">
+        <h4 class="section-title mb-4">🤖 {% if session.lang == 'kn' %}ನಿಮಗಾಗಿ ಶಿಫಾರಸು{% else %}Recommended For You{% endif %}</h4>
+        <div class="row g-3">
+            {% for r in recommendations %}
+            <div class="col-6 col-md-3">
+                <div class="card h-100">
+                    <div class="prod-img-box" style="height:130px;background:{{ cat_colors.get(r.category_id,'#2e7d32') }}">
+                        <div style="font-size:2.5rem">{{ cat_icons.get(r.category_id,'🌿') }}</div>
+                    </div>
+                    <div class="card-body p-2">
+                        <h6 class="mb-1 small fw-bold">{% if session.lang == 'kn' %}{{ r.name_kn }}{% else %}{{ r.name_en }}{% endif %}</h6>
+                        <span style="color:var(--green)" class="fw-bold">₹{{ r.price }}</span>
+                        <a href="/product/{{ r.id }}" class="btn btn-sm btn-primary w-100 mt-1">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

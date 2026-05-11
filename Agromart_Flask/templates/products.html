@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set cat_colors = {1:'#4caf50',2:'#ff9800',3:'#795548',4:'#f44336',5:'#2196f3',6:'#8bc34a'} %}
+{% set cat_icons = {1:'🥦',2:'🍎',3:'🌾',4:'🌶️',5:'🥛',6:'🌿'} %}
+<div class="container py-4">
+    <div class="card p-3 mb-4">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <input type="text" name="search" id="searchInput" class="form-control"
+                        placeholder="{% if session.lang == 'kn' %}ಹುಡುಕಿ...{% else %}Search products...{% endif %}"
+                        value="{{ request.args.get('search','') }}">
+                    <button type="button" class="btn btn-success" id="voiceBtn">🎤</button>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="cat" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}" {% if request.args.get('cat')==c.id|string %}selected{% endif %}>
+                        {% if session.lang == 'kn' %}{{ c.name_kn }}{% else %}{{ c.name_en }}{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="sort" class="form-select">
+                    <option value="">Sort By</option>
+                    <option value="low">Price: Low to High</option>
+                    <option value="high">Price: High to Low</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">🔍 Search</button>
+            </div>
+        </form>
+    </div>
+
+    <h4 class="section-title mb-4">{% if session.lang == 'kn' %}ಉತ್ಪನ್ನಗಳು{% else %}Products{% endif %}</h4>
+    <div class="row g-4">
+        {% for p in products %}
+        <div class="col-6 col-md-3">
+            <div class="card h-100">
+                <div class="prod-img-box" style="background:{{ cat_colors.get(p.category_id,'#2e7d32') }}">
+                    <div style="font-size:3rem">{{ cat_icons.get(p.category_id,'🌿') }}</div>
+                    <div style="font-size:0.8rem">{{ p.name_en }}</div>
+                </div>
+                <div class="card-body p-3">
+                    <small class="text-muted">{% if session.lang == 'kn' %}{{ p.category.name_kn }}{% else %}{{ p.category.name_en }}{% endif %}</small>
+                    <h6 class="fw-bold mt-1 mb-1">{% if session.lang == 'kn' %}{{ p.name_kn }}{% else %}{{ p.name_en }}{% endif %}</h6>
+                    <small class="text-muted">🧑‍🌾 {{ p.farmer.name }}</small>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span class="fw-bold" style="color:var(--green)">₹{{ p.price }}/{{ p.unit }}</span>
+                        <span class="badge-demand-{{ p.demand_level }}">{{ p.demand_level }}</span>
+                    </div>
+                    <div class="d-flex gap-2 mt-2">
+                        <a href="/product/{{ p.id }}" class="btn btn-primary btn-sm flex-fill">
+                            {% if session.lang == 'kn' %}ಖರೀದಿಸಿ{% else %}Buy Now{% endif %}
+                        </a>
+                        {% if current_user.is_authenticated and current_user.role == 'customer' %}
+                        <a href="/cart/add/{{ p.id }}" class="btn btn-outline-success btn-sm">🛒</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <h5 class="text-muted">No products found!</h5>
+            <a href="/products" class="btn btn-primary mt-2">View All</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% block scripts %}
+<script>
+const voiceBtn = document.getElementById('voiceBtn');
+const searchInput = document.getElementById('searchInput');
+voiceBtn.addEventListener('click', function() {
+    if (!('webkitSpeechRecognition' in window)) {
+        alert('Use Chrome for voice search!');
+        return;
+    }
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = '{{ "kn-IN" if session.lang == "kn" else "en-IN" }}';
+    voiceBtn.innerHTML = '🔴';
+    recognition.start();
+    recognition.onresult = function(e) {
+        searchInput.value = e.results[0][0].transcript;
+        voiceBtn.innerHTML = '🎤';
+        document.querySelector('form').submit();
+    };
+    recognition.onerror = function() { voiceBtn.innerHTML = '🎤'; };
+});
+</script>
+{% endblock %}
+{% endblock %}

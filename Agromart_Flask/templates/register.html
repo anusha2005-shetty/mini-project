@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h3 class="text-center mb-4 section-title">
+                    {% if session.lang == 'kn' %}ನೋಂದಣಿ{% else %}Register{% endif %}
+                </h3>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">{% if session.lang == 'kn' %}ಪೂರ್ಣ ಹೆಸರು{% else %}Full Name{% endif %}</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{% if session.lang == 'kn' %}ಇಮೇಲ್{% else %}Email{% endif %}</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{% if session.lang == 'kn' %}ಫೋನ್{% else %}Phone{% endif %}</label>
+                        <input type="text" name="phone" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{% if session.lang == 'kn' %}ವಿಳಾಸ{% else %}Address{% endif %}</label>
+                        <textarea name="address" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Register As</label>
+                        <select name="role" class="form-select">
+                            <option value="customer">Customer</option>
+                            <option value="farmer">Farmer</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{% if session.lang == 'kn' %}ಪಾಸ್‌ವರ್ಡ್{% else %}Password{% endif %}</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                </form>
+                <p class="text-center mt-3">Already have account? <a href="/login">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

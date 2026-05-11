@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <h4 class="section-title mb-4">{% if session.lang == 'kn' %}ಚೆಕ್ಔಟ್{% else %}Checkout{% endif %}</h4>
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">Delivery Details</h5>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" value="{{ user.name }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" class="form-control" value="{{ user.phone }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{% if session.lang == 'kn' %}ವಿತರಣಾ ವಿಳಾಸ{% else %}Delivery Address{% endif %}</label>
+                        <textarea name="address" class="form-control" rows="3" required>{{ user.address }}</textarea>
+                    </div>
+                    <h5 class="fw-bold mb-3">{% if session.lang == 'kn' %}ಪಾವತಿ ವಿಧಾನ{% else %}Payment Method{% endif %}</h5>
+                    <div class="mb-3">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" value="cod" checked onchange="toggleUPI(false)">
+                            <label class="form-check-label">💵 {% if session.lang == 'kn' %}ಡೆಲಿವರಿ ಸಮಯದಲ್ಲಿ ನಗದು{% else %}Cash on Delivery{% endif %}</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_method" value="upi" onchange="toggleUPI(true)">
+                            <label class="form-check-label">📱 UPI Payment</label>
+                        </div>
+                    </div>
+                    <div id="upiSection" style="display:none" class="card p-3 bg-light mb-3">
+                        <h6 class="fw-bold">Scan & Pay via UPI</h6>
+                        <div class="text-center my-2">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=agromart@upi&pn=Agromart&am={{ total }}&cu=INR" class="rounded">
+                            <p class="mt-2 text-muted small">UPI ID: <strong>agromart@upi</strong><br>Amount: <strong>₹{{ total }}</strong></p>
+                        </div>
+                        <input type="text" name="upi_txn" class="form-control" placeholder="Enter UPI Transaction ID">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        {% if session.lang == 'kn' %}ಆರ್ಡರ್ ಮಾಡಿ{% else %}Place Order{% endif %} →
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">Order Summary</h5>
+                {% for item in items %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>{% if session.lang == 'kn' %}{{ item.product.name_kn }}{% else %}{{ item.product.name_en }}{% endif %} × {{ item.quantity }}</span>
+                    <span>₹{{ item.product.price * item.quantity }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5">
+                    <span>Total</span>
+                    <span style="color:var(--green)">₹{{ total }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function toggleUPI(show) {
+    document.getElementById('upiSection').style.display = show ? 'block' : 'none';
+}
+</script>
+{% endblock %}

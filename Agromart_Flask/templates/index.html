@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Hero -->
+<div style="background:linear-gradient(135deg,#1b5e20,#33691e);color:#fff;padding:70px 0">
+    <div class="container text-center">
+        <h1 class="fw-bold display-5">🌾 Agromart</h1>
+        <p class="lead">{% if session.lang == 'kn' %}ಜಮೀನಿನಿಂದ ನೇರವಾಗಿ ನಿಮ್ಮ ಮನೆಗೆ{% else %}Fresh from Farm to Your Table{% endif %}</p>
+        <a href="/products" class="btn btn-warning btn-lg px-5 mt-3">
+            {% if session.lang == 'kn' %}ಉತ್ಪನ್ನಗಳು{% else %}Shop Now{% endif %} →
+        </a>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="bg-white py-3 shadow-sm">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-3"><h4 class="fw-bold" style="color:var(--green)">🧑‍🌾 {{ farmers_count }}+</h4><small class="text-muted">Farmers</small></div>
+            <div class="col-3"><h4 class="fw-bold" style="color:var(--green)">📦 {{ products_count }}+</h4><small class="text-muted">Products</small></div>
+            <div class="col-3"><h4 class="fw-bold" style="color:var(--green)">🌿 6+</h4><small class="text-muted">Categories</small></div>
+            <div class="col-3"><h4 class="fw-bold" style="color:var(--green)">🚚 Free</h4><small class="text-muted">Delivery</small></div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="container mt-5">
+    <h4 class="section-title mb-4">{% if session.lang == 'kn' %}ವರ್ಗಗಳು{% else %}Categories{% endif %}</h4>
+    <div class="row g-3">
+        {% set icons = ['🥦','🍎','🌾','🌶️','🥛','🌿'] %}
+        {% for cat in categories %}
+        <div class="col-6 col-md-2">
+            <a href="/products?cat={{ cat.id }}" class="text-decoration-none">
+                <div class="card text-center p-3 h-100">
+                    <div style="font-size:2rem">{{ icons[loop.index0] if loop.index0 < 6 else '🌿' }}</div>
+                    <small class="fw-bold mt-1" style="color:var(--green)">
+                        {% if session.lang == 'kn' %}{{ cat.name_kn }}{% else %}{{ cat.name_en }}{% endif %}
+                    </small>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Products -->
+<div class="container mt-5">
+    <h4 class="section-title mb-4">{% if session.lang == 'kn' %}ತಾಜಾ ಉತ್ಪನ್ನಗಳು{% else %}Fresh Products{% endif %}</h4>
+    {% set cat_colors = {1:'#4caf50',2:'#ff9800',3:'#795548',4:'#f44336',5:'#2196f3',6:'#8bc34a'} %}
+    {% set cat_icons = {1:'🥦',2:'🍎',3:'🌾',4:'🌶️',5:'🥛',6:'🌿'} %}
+    <div class="row g-4">
+        {% for p in products %}
+        <div class="col-6 col-md-3">
+            <div class="card h-100">
+                <div class="prod-img-box" style="background:{{ cat_colors.get(p.category_id,'#2e7d32') }}">
+                    <div style="font-size:3rem">{{ cat_icons.get(p.category_id,'🌿') }}</div>
+                    <div style="font-size:0.8rem">{{ p.name_en }}</div>
+                </div>
+                <div class="card-body p-3">
+                    <h6 class="fw-bold mb-1">{% if session.lang == 'kn' %}{{ p.name_kn }}{% else %}{{ p.name_en }}{% endif %}</h6>
+                    <small class="text-muted">🧑‍🌾 {{ p.farmer.name }}</small>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span class="fw-bold" style="color:var(--green)">₹{{ p.price }}/{{ p.unit }}</span>
+                        <span class="badge-demand-{{ p.demand_level }}">{{ p.demand_level }}</span>
+                    </div>
+                    <a href="/product/{{ p.id }}" class="btn btn-primary btn-sm w-100 mt-2">
+                        {% if session.lang == 'kn' %}ಈಗಲೇ ಖರೀದಿಸಿ{% else %}Buy Now{% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+        <a href="/products" class="btn btn-outline-success px-5">View All Products →</a>
+    </div>
+</div>
+
+<!-- Why Agromart -->
+<div class="container mt-5 mb-5">
+    <h4 class="section-title mb-4">Why Choose Agromart?</h4>
+    <div class="row g-4">
+        <div class="col-md-3 col-6"><div class="card text-center p-4"><div style="font-size:2.5rem">🌿</div><h6 class="fw-bold mt-2">Fresh & Organic</h6><small class="text-muted">Directly from Karnataka farms</small></div></div>
+        <div class="col-md-3 col-6"><div class="card text-center p-4"><div style="font-size:2.5rem">🤖</div><h6 class="fw-bold mt-2">ML Powered</h6><small class="text-muted">Smart price predictions</small></div></div>
+        <div class="col-md-3 col-6"><div class="card text-center p-4"><div style="font-size:2.5rem">🗣️</div><h6 class="fw-bold mt-2">Kannada Support</h6><small class="text-muted">Browse in Kannada or English</small></div></div>
+        <div class="col-md-3 col-6"><div class="card text-center p-4"><div style="font-size:2.5rem">🚚</div><h6 class="fw-bold mt-2">Easy Payment</h6><small class="text-muted">COD & UPI available</small></div></div>
+    </div>
+</div>
+{% endblock %}

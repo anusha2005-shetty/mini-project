@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <h4 class="section-title mb-4">🛒 {% if session.lang == 'kn' %}ಬುಟ್ಟಿ{% else %}Cart{% endif %}</h4>
+    {% if not items %}
+    <div class="text-center py-5">
+        <h5 class="text-muted">Your cart is empty!</h5>
+        <a href="/products" class="btn btn-primary mt-3">Shop Now</a>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-success">
+                    <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td class="fw-bold">{% if session.lang == 'kn' %}{{ item.product.name_kn }}{% else %}{{ item.product.name_en }}{% endif %}</td>
+                        <td>₹{{ item.product.price }}/{{ item.product.unit }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td class="fw-bold" style="color:var(--green)">₹{{ item.product.price * item.quantity }}</td>
+                        <td><a href="/cart/remove/{{ item.id }}" class="btn btn-sm btn-outline-danger">🗑️</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="text-end mt-3">
+        <h5>Total: <span style="color:var(--green)">₹{{ total }}</span></h5>
+        <a href="/checkout" class="btn btn-primary btn-lg px-5">
+            {% if session.lang == 'kn' %}ಚೆಕ್ಔಟ್{% else %}Checkout{% endif %} →
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

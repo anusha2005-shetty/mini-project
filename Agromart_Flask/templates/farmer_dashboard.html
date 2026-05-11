@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <h4 class="section-title mb-4">🧑‍🌾 {% if session.lang == 'kn' %}ರೈತ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್{% else %}Farmer Dashboard{% endif %} — {{ current_user.name }}</h4>
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">➕ {% if session.lang == 'kn' %}ಉತ್ಪನ್ನ ಸೇರಿಸಿ{% else %}Add Product{% endif %}</h5>
+                <form method="POST" action="/farmer/add" enctype="multipart/form-data">
+                    <div class="mb-2">
+                        <label class="form-label">Product Name (English)</label>
+                        <input type="text" name="name_en" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">ಉತ್ಪನ್ನದ ಹೆಸರು (ಕನ್ನಡ)</label>
+                        <input type="text" name="name_kn" class="form-control">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Category</label>
+                        <select name="category_id" class="form-select" id="catSelect" onchange="getMLPrice()">
+                            {% for c in categories %}
+                            <option value="{{ c.id }}">{{ c.name_en }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Description (English)</label>
+                        <textarea name="desc_en" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">ವಿವರಣೆ (ಕನ್ನಡ)</label>
+                        <textarea name="desc_kn" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Price (₹)</label>
+                            <input type="number" name="price" id="priceInput" class="form-control" step="0.01" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Unit</label>
+                            <select name="unit" class="form-select">
+                                <option>kg</option><option>gram</option><option>litre</option><option>piece</option><option>bunch</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Product Image</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                    </div>
+                    <!-- ML Price Box -->
+                    <div id="mlBox" class="alert alert-info d-none">
+                        <strong>🤖 ML Price Suggestion</strong><br>
+                        Suggested Price: <strong id="sugPrice">-</strong><br>
+                        Demand: <strong id="demandLvl">-</strong><br>
+                        <small id="adviceText"></small><br>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-1" onclick="applyPrice()">Apply Price</button>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Add Product</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card p-3">
+                <h5 class="fw-bold mb-3">📦 {% if session.lang == 'kn' %}ನನ್ನ ಉತ್ಪನ್ನಗಳು{% else %}My Products{% endif %}</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Status</th><th>Demand</th></tr></thead>
+                        <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td>{% if session.lang == 'kn' %}{{ p.name_kn }}{% else %}{{ p.name_en }}{% endif %}</td>
+                            <td>₹{{ p.price }}</td>
+                            <td>{{ p.quantity }}</td>
+                            <td><span class="badge bg-{{ 'success' if p.status=='active' else 'warning' }}">{{ p.status }}</span></td>
+                            <td><span class="badge-demand-{{ p.demand_level }}">{{ p.demand_level }}</span></td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% block scripts %}
+<script>
+let sugPrice = 0;
+function getMLPrice() {
+    const catId = document.getElementById('catSelect').value;
+    const month = new Date().getMonth() + 1;
+    fetch(`/ml/predict?category_id=${catId}&month=${month}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.suggested_price) {
+                sugPrice = data.suggested_price;
+                document.getElementById('sugPrice').innerText = '₹' + data.suggested_price;
+                document.getElementById('demandLvl').innerText = data.demand_level;
+                document.getElementById('adviceText').innerText = data.advice_en;
+                document.getElementById('mlBox').classList.remove('d-none');
+            }
+        }).catch(() => {});
+}
+function applyPrice() { document.getElementById('priceInput').value = sugPrice; }
+window.onload = getMLPrice;
+</script>
+{% endblock %}
+{% endblock %}

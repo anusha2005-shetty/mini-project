@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card p-4">
+                <h3 class="text-center mb-4 section-title">
+                    {% if session.lang == 'kn' %}ಲಾಗಿನ್{% else %}Login{% endif %}
+                </h3>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">{% if session.lang == 'kn' %}ಇಮೇಲ್{% else %}Email{% endif %}</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{% if session.lang == 'kn' %}ಪಾಸ್‌ವರ್ಡ್{% else %}Password{% endif %}</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        {% if session.lang == 'kn' %}ಲಾಗಿನ್{% else %}Login{% endif %}
+                    </button>
+                </form>
+                <p class="text-center mt-3">
+                    Don't have account? <a href="/register">Register</a>
+                </p>
+                <hr>
+                <p class="text-muted small text-center">
+                    Admin: admin@agromart.com / admin123<br>
+                    Farmer: ramu@farmer.com / farmer123<br>
+                    Customer: suresh@gmail.com / customer123
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
